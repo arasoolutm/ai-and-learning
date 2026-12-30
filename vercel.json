@@ -4,7 +4,8 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "cleanUrls": true,
-  "functions": { "api/build.js": { "maxDuration": 300 } },
+  "functions": { "api/build.js": { "maxDuration": 300 }, "api/cron.js": { "maxDuration": 300 } },
+  "crons": [{ "path": "/api/cron", "schedule": "17 11 * * 1" }],
   "rewrites": [
     { "source": "/", "destination": "/api/page" },
     { "source": "/issue/:id", "destination": "/api/page?id=:id" }

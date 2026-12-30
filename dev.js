@@ -11,7 +11,7 @@ createServer(async (req, res) => {
   for (const h of rules) res.setHeader(h.key, h.value);
   try {
     const url = new URL(req.url, `http://localhost:${port}`);
-    const api = url.pathname === "/" || url.pathname.startsWith("/issue/") ? "page" : url.pathname.match(/^\/api\/(page|session|issues|build)$/)?.[1];
+    const api = url.pathname === "/" || url.pathname.startsWith("/issue/") ? "page" : url.pathname.match(/^\/api\/(page|session|issues|build|cron)$/)?.[1];
     if (api) {
       const fn = (await import(`./api/${api}.js`))[req.method];
       if (!fn) return res.writeHead(405).end();

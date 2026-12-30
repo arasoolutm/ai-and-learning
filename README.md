@@ -20,7 +20,15 @@ To use your own address, such as `digest.adnanrasool.com`, add it under Settings
 2. Open every source and compare it with the summary. A link that did not appear in the search results is flagged, and the issue cannot be published until you tick it.
 3. Press Publish. Each issue has its own link to share, and Copy as newsletter prepares it for email.
 
-Nothing builds or publishes on its own.
+## The weekly issue
+
+Every Monday around 11:17 UTC (early morning in Tennessee), Vercel builds an issue from the past seven days and publishes it with no review. It needs `ANTHROPIC_API_KEY`, storage, and a `CRON_SECRET` variable holding a random value of 16 characters or more.
+
+- A finding whose link did not appear in the search results is left out.
+- If fewer than five findings remain, or the search fails, nothing is published and the last issue stays up. The reason is in the Vercel log.
+- The page tells readers that the issue was published automatically.
+- To correct an issue or take it down, sign in at `/editor`, which needs `EDITOR_PASSWORD`.
+- To stop the weekly issue, turn off cron jobs in the project's Vercel settings.
 
 ## Good to know
 

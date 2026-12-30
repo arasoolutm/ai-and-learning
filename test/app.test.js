@@ -8,6 +8,7 @@ import { join } from "node:path";
 
 const calls = []; let mode = "ok", api, cookie;
 const finding = (n, url) => ({ figure: "1%", figureLabel: "of things", headline: `Finding ${n} <script>alert(1)</script>`, finding: "It was found.", classroom: "Try it.", caveat: "Small sample.", source: "A Journal", date: "May 2026", url });
+let items;
 const answer = { title: "Test issue", intro: "Two things.", items: [finding(1, "https://example.org/real"), finding(2, "https://example.org/made-up"), finding(3, "javascript:alert(1)")] };
 
 before(async () => {
@@ -28,7 +29,7 @@ before(async () => {
     send({ type: "message_start", message: { id: "msg_1", type: "message", role: "assistant", model: "m", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } });
     blocks.forEach((b, index) => {
       send({ type: "content_block_start", index, content_block: b });
-      if (b.type === "text") send({ type: "content_block_delta", index, delta: { type: "text_delta", text: JSON.stringify(answer) } });
+      if (b.type === "text") send({ type: "content_block_delta", index, delta: { type: "text_delta", text: JSON.stringify(items ? { ...answer, title: "Weekly test", items } : answer) } });
       send({ type: "content_block_stop", index });
     });
     send({ type: "message_delta", delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: 5 } });
@@ -85,4 +86,26 @@ test("failures are explained and save nothing", async () => {
 test("link checkers can ask for headers alone", async () => {
   const r = await (await mod("page")).HEAD(req("/", "HEAD", null, false));
   assert.equal(r.status, 200); assert.equal(await r.text(), "");
+});
+
+const cron = async (auth) => { const r = await (await mod("cron")).GET(new Request("http://localhost/api/cron", { headers: auth ? { authorization: auth } : {} })); return { status: r.status, ...(await r.json()) }; };
+test("the weekly issue needs the secret", async () => {
+  mode = "ok"; const n = calls.length;
+  assert.equal((await cron("Bearer undefined")).status, 401); assert.equal((await cron("Bearer ")).status, 401);
+  process.env.CRON_SECRET = "a-secret-for-testing-only";
+  assert.equal((await cron()).status, 401); assert.equal((await cron("Bearer wrong")).status, 401);
+  assert.equal(calls.length, n);
+});
+test("the weekly issue holds back when too few links are confirmed", async () => {
+  const before = (await page("/")).html;
+  assert.equal((await cron("Bearer a-secret-for-testing-only")).status, 502);
+  assert.equal((await page("/")).html, before);
+});
+test("the weekly issue publishes confirmed findings once and says it was automatic", async () => {
+  items = [1, 2, 3, 4, 5].map((n) => finding(n, "https://example.org/real")).concat(finding(6, "https://example.org/made-up"));
+  const out = await cron("Bearer a-secret-for-testing-only");
+  assert.equal(out.findings, 5);
+  const { html } = await page("/");
+  assert.match(html, /Weekly test/); assert.match(html, /published automatically by AI/); assert.ok(!html.includes("made-up"));
+  const n = calls.length; assert.ok((await cron("Bearer a-secret-for-testing-only")).skipped); assert.equal(calls.length, n);
 });
