@@ -27,7 +27,7 @@ export async function GET(request) {
     if (recent(store)) return json({ skipped: "This week's issue is already out." });
     const today = new Date().toISOString().slice(0, 10);
     const used = store.issues.flatMap((i) => i.items.map((x) => `${x.headline} (${x.source}) ${x.url}`)).slice(-80);
-    const found = await research({ days: 7, ...store.settings, used, today }, { signal: AbortSignal.timeout(LIMIT) });
+    const found = await research({ days: 14, ...store.settings, used, today }, { signal: AbortSignal.timeout(LIMIT) });
     // Nobody reviews this issue, so a finding with an unseen link is left out.
     const items = found.items.filter((i) => !i.check && i.finding);
     if (items.length < FEWEST) {

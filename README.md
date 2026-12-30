@@ -22,7 +22,7 @@ To use your own address, such as `digest.adnanrasool.com`, add it under Settings
 
 ## The weekly issue
 
-Every Monday around 11:17 UTC (early morning in Tennessee), Vercel builds an issue from the past seven days and publishes it with no review. It needs `ANTHROPIC_API_KEY`, storage, and a `CRON_SECRET` variable holding a random value of 16 characters or more.
+Every Monday around 11:17 UTC (early morning in Tennessee), Vercel builds an issue from the past 14 days and publishes it with no review. It needs `ANTHROPIC_API_KEY`, storage, and a `CRON_SECRET` variable holding a random value of 16 characters or more.
 
 - A finding whose link did not appear in the search results is left out.
 - If fewer than five findings remain, or the search fails, nothing is published and the last issue stays up. The reason is in the Vercel log.
