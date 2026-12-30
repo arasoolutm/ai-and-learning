@@ -38,7 +38,7 @@ export async function POST(request) {
       try {
         const store = await read();
         const today = new Date().toISOString().slice(0, 10);
-        const used = store.issues.flatMap((i) => i.items.map((x) => x.url)).slice(-80);
+        const used = store.issues.flatMap((i) => i.items.map((x) => `${x.headline} (${x.source}) ${x.url}`)).slice(-80);
         const found = await research({ days, topics, publishers, used, today }, { signal: ctl.signal, onSearch: (n) => send({ searches: n }) });
         const issue = await change((d) => {
           const n = { id: newId(found.title), created: Date.now(), ...cleanIssue({ ...found, date: today }), published: false };

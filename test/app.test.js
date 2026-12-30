@@ -107,5 +107,6 @@ test("the weekly issue publishes confirmed findings once and says it was automat
   assert.equal(out.findings, 5);
   const { html } = await page("/");
   assert.match(html, /Weekly test/); assert.match(html, /published automatically by AI/); assert.ok(!html.includes("made-up"));
+  assert.match(calls.at(-1).body.messages[0].content, /A second study finds no AI jump in graduate unemployment \(NBER/);
   const n = calls.length; assert.ok((await cron("Bearer a-secret-for-testing-only")).skipped); assert.equal(calls.length, n);
 });
