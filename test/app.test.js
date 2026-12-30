@@ -82,3 +82,7 @@ test("failures are explained and save nothing", async () => {
   mode = "badkey"; assert.match((await build()).at(-1).error, /API key was not accepted/);
   assert.equal((await (await GET(req("/api/issues"))).json()).issues.length, n);
 });
+test("link checkers can ask for headers alone", async () => {
+  const r = await (await mod("page")).HEAD(req("/", "HEAD", null, false));
+  assert.equal(r.status, 200); assert.equal(await r.text(), "");
+});

@@ -20,3 +20,9 @@ export async function GET(request) {
   if (id) return html(notePage("That issue is not here", "It may have been taken down, or the link may be missing a few characters.", origin, true), 404, "no-store");
   return html(notePage("The first issue is on its way", "Nothing has been published yet. Please check back soon.", origin), 200, "no-store");
 }
+
+// Link checkers and some preview tools ask for the headers alone.
+export async function HEAD(request) {
+  const r = await GET(request);
+  return new Response(null, { status: r.status, headers: r.headers });
+}
