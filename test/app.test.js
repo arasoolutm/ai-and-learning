@@ -110,3 +110,8 @@ test("the weekly issue publishes confirmed findings once and says it was automat
   assert.match(calls.at(-1).body.messages[0].content, /A second study finds no AI jump in graduate unemployment \(NBER/);
   const n = calls.length; assert.ok((await cron("Bearer a-secret-for-testing-only")).skipped); assert.equal(calls.length, n);
 });
+
+test("a compressed read still gives a version tag that a save accepts", async () => {
+  const { plainTag } = await import("../lib/store.js");
+  assert.equal(plainTag('W/"abc"'), '"abc"'); assert.equal(plainTag('"abc"'), '"abc"'); assert.equal(plainTag(undefined), undefined);
+});
